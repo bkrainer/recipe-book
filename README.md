@@ -3,21 +3,68 @@
 A personal recipe clipper: paste a URL, keep the parts you actually need, and skip the
 ads and the author's life story.
 
-## Plan
+Install it on an iPhone from Safari as a PWA — no App Store, no Apple Developer Program,
+and nothing that expires after seven days.
 
-- **PWA** hosted on Cloudflare Pages — installable on iPhone from Safari, never expires.
-- **Supabase** for magic-link auth, recipe storage, and favorites (Postgres + RLS).
-- **Supabase Edge Function** for `/parse`: fetch a recipe page, extract `schema.org`
-  JSON-LD, with a deterministic fallback and an optional LLM fallback for sites
-  without structured data.
-- **Local IndexedDB cache** so the app works offline.
+## Stack
 
-## Repository layout
+- **Vite + React + TypeScript** for the PWA
+- **Supabase** for magic-link auth, Postgres storage, Row Level Security, and the parser API
+- **IndexedDB (Dexie)** as an offline cache — Supabase is the source of truth
+- **Cloudflare Pages** for free static hosting
 
-- `ios/` — the original SwiftUI prototype, kept for reference. Not the active app.
-- (PWA source will live at the repository root.)
+## Local development
 
-## Repo notes
+```bash
+npm install
+cp .env.example .env
+# put your Supabase project URL and anon key in .env
+npm run dev
+```
 
-Private repository. Commits use `Brian <7905637+bkrainer@users.noreply.github.com>`
-so the personal email stays hidden.
+Then open <http://localhost:5173>. `npm run build` type-checks and outputs `dist/`.
+
+## Supabase setup
+
+1. Create a project at <https://supabase.com>.
+2. Run `supabase/migrations/0001_recipes.sql` in the SQL editor. It creates the
+   `recipes` table and RLS policies so users can only see and change their own rows.
+3. Enable email auth, and add these redirect URLs under **Authentication → URL Configuration**:
+   - `http://localhost:5173/**`
+   - your deployed URL, e.g. `https://recipe-book.pages.dev/**`
+4. Copy the project URL and anon key into `.env`.
+5. Deploy the parser function from the Supabase CLI, or paste
+   `supabase/functions/parse/index.ts` into a new Edge Function named `parse` in the dashboard:
+
+   ```bash
+   supabase functions deploy parse
+   ```
+
+The function requires a valid Supabase JWT, fetches the page server-side (avoiding browser
+CORS limits), and extracts `schema.org Recipe` JSON-LD. Optional LLM fallback for sites
+without structured data: set the Edge Function secret `LLM_API_KEY` (and optionally
+`LLM_MODEL`, default `gpt-4o-mini`). Without that key, unsupported sites return a clear
+error instead of a made-up recipe.
+
+## Deploy the frontend
+
+Create a Cloudflare Pages site from this repo:
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+
+`public/_redirects` handles SPA routing, and `public/sw.js` plus the web manifest make it
+installable and available offline.
+
+## Use it on an iPhone
+
+Open the deployed URL in Safari → **Share** → **Add to Home Screen**. Sign in with a magic
+link once. Use the same email on another device and you'll see the same recipes and
+favorites.
+
+## Notes
+
+- The Supabase anon key is meant to be public. RLS is what protects your data.
+- The free Supabase plan pauses a project after a week of inactivity; using the app keeps it active.
+- The original Swift prototype was removed in favor of this PWA.
