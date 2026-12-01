@@ -48,13 +48,16 @@ error instead of a made-up recipe.
 
 ## Deploy the frontend
 
+### Cloudflare Pages (recommended)
+
 Create a Cloudflare Pages site from this repo:
 
 - Build command: `npm run build`
 - Output directory: `dist`
 - Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
-`public/_redirects` handles SPA routing, and `public/sw.js` plus the web manifest make it
+Leave the deploy command empty — Pages handles the upload. `wrangler.toml` configures SPA
+fallback for static-asset deploys, and `public/sw.js` plus the web manifest make it
 installable and available offline.
 
 ## Use it on an iPhone
