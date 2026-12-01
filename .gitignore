@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+.svelte-kit/
+*.tsbuildinfo
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Supabase / tool caches
+.supabase/
+.temp/
+.wrangler/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
