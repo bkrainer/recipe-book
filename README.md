@@ -63,6 +63,12 @@ Open the deployed URL in Safari → **Share** → **Add to Home Screen**. Sign i
 link once. Use the same email on another device and you'll see the same recipes and
 favorites.
 
+## Backlog
+
+- PDF upload / import for recipes from sites that block server-side fetching.
+- Manual paste mode as a fallback for bot-protected pages.
+- Optional iOS Shortcut to hand a page from Safari to the app.
+
 ## Notes
 
 - The Supabase anon key is meant to be public. RLS is what protects your data.
