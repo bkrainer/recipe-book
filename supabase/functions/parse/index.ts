@@ -8,7 +8,6 @@ const corsHeaders = {
 
 interface ParsedRecipe {
   title: string
-  description: string
   source_url: string
   image_url: string
   ingredients: string[]
@@ -194,7 +193,6 @@ function normalize(value: Record<string, unknown>, fallbackSource: string): Pars
   const source = resolveUrl(str(value.url) ?? str(value.source_url) ?? '', fallbackSource) ?? fallbackSource
   return {
     title: str(value.name) ?? 'Untitled recipe',
-    description: str(value.description) ?? '',
     source_url: source,
     image_url: resolveUrl(imageUrl(value.image) ?? str(value.image_url) ?? '', source) ?? '',
     ingredients: strings(value.recipeIngredient ?? value.ingredients),
@@ -315,7 +313,7 @@ async function llmExtract(text: string, sourceUrl: string): Promise<ParsedRecipe
         {
           role: 'system',
           content:
-            'Extract recipe data from the provided text. Ignore navigation, ads, and stories. Return only JSON with keys: title, description, source_url, image_url, ingredients (string array), steps (string array), servings (number), prep_minutes (number), cook_minutes (number). Use empty string/array/0 when unknown.',
+            'Extract recipe data from the provided text. Ignore navigation, ads, stories, and descriptions. Return only JSON with keys: title, source_url, image_url, ingredients (string array), steps (string array), servings (number), prep_minutes (number), cook_minutes (number). Use empty string/array/0 when unknown.',
         },
         { role: 'user', content: `Source URL: ${sourceUrl || 'unknown'}\n\n${text.slice(0, 60_000)}` },
       ],

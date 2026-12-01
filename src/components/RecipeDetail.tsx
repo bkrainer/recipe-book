@@ -34,7 +34,6 @@ export function RecipeDetail({ recipe, onBack, onFavorite, onEdit, onDelete }: R
 
       <div className="detail-body">
         <h1>{recipe.title}</h1>
-        {recipe.description && <p className="muted">{recipe.description}</p>}
 
         <div className="meta">
           {recipe.prep_minutes > 0 && <span>⏱ {recipe.prep_minutes} min prep</span>}

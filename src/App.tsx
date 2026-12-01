@@ -83,7 +83,7 @@ function RecipeApp({ userId }: { userId: string }) {
   const visible = recipes
     .filter((recipe) => {
       if (!normalizedQuery) return true
-      const haystack = [recipe.title, recipe.description, ...recipe.ingredients]
+      const haystack = [recipe.title, ...recipe.ingredients]
         .join(' ')
         .toLowerCase()
       return haystack.includes(normalizedQuery)

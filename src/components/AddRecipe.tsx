@@ -12,7 +12,6 @@ interface AddRecipeProps {
 
 const emptyManual: ParsedRecipe = {
   title: '',
-  description: '',
   source_url: '',
   image_url: '',
   ingredients: [],
@@ -78,7 +77,6 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
     const recipe: ParsedRecipe = {
       ...manual,
       title: manual.title.trim() || 'Untitled recipe',
-      description: manual.description.trim(),
       source_url: manual.source_url.trim(),
       image_url: manual.image_url.trim(),
       ingredients: splitLines(ingredientsText),
@@ -186,15 +184,6 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
               required
             />
 
-            <label htmlFor="manual-description">Description (optional)</label>
-            <textarea
-              id="manual-description"
-              className="short"
-              value={manual.description}
-              onChange={(event) => setManual({ ...manual, description: event.target.value })}
-              placeholder="Short note about the recipe"
-            />
-
             <label htmlFor="manual-source">Original link (optional)</label>
             <input
               id="manual-source"
@@ -283,7 +272,6 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
         {parsed && mode !== 'manual' && (
           <div className="preview">
             <h3>{parsed.title}</h3>
-            {parsed.description && <p className="muted">{parsed.description}</p>}
             <p className="muted">
               {parsed.ingredients.length} ingredients · {parsed.steps.length} steps
             </p>
@@ -310,7 +298,6 @@ function toParsedRecipe(recipe?: Recipe): ParsedRecipe {
   if (!recipe) return emptyManual
   return {
     title: recipe.title,
-    description: recipe.description,
     source_url: recipe.source_url,
     image_url: recipe.image_url,
     ingredients: recipe.ingredients,
