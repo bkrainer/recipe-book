@@ -54,7 +54,6 @@ function RecipeApp({ userId }: { userId: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null)
-  const [filter, setFilter] = useState<'all' | 'favorites'>('all')
   const [query, setQuery] = useState('')
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
@@ -81,7 +80,6 @@ function RecipeApp({ userId }: { userId: string }) {
   const selected = recipes.find((recipe) => recipe.id === selectedId) ?? null
   const normalizedQuery = query.trim().toLowerCase()
   const visible = recipes
-    .filter((recipe) => (filter === 'favorites' ? recipe.is_favorite : true))
     .filter((recipe) => {
       if (!normalizedQuery) return true
       const haystack = [recipe.title, recipe.description, ...recipe.ingredients]
@@ -174,21 +172,6 @@ function RecipeApp({ userId }: { userId: string }) {
         </div>
       )}
 
-      <div className="filters">
-        <button
-          className={filter === 'all' ? 'chip active' : 'chip'}
-          onClick={() => setFilter('all')}
-        >
-          All
-        </button>
-        <button
-          className={filter === 'favorites' ? 'chip active' : 'chip'}
-          onClick={() => setFilter('favorites')}
-        >
-          ★ Favorites
-        </button>
-      </div>
-
       <div className="search">
         <input
           type="search"
@@ -203,13 +186,7 @@ function RecipeApp({ userId }: { userId: string }) {
         {visible.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">🍳</div>
-            <h2>
-              {normalizedQuery
-                ? 'No matching recipes'
-                : filter === 'favorites'
-                  ? 'No favorites yet'
-                  : 'No recipes yet'}
-            </h2>
+            <h2>{normalizedQuery ? 'No matching recipes' : 'No recipes yet'}</h2>
             <p>
               {normalizedQuery
                 ? 'Try a different search.'
