@@ -50,6 +50,7 @@ function RecipeApp({ userId }: { userId: string }) {
     useLiveQuery(() => db.recipes.orderBy('created_at').reverse().toArray(), []) ?? []
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showAdd, setShowAdd] = useState(false)
+  const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null)
   const [filter, setFilter] = useState<'all' | 'favorites'>('all')
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
@@ -96,6 +97,20 @@ function RecipeApp({ userId }: { userId: string }) {
     if (insertError) throw new Error(insertError.message)
     await cacheRecipe(data as Recipe)
     setShowAdd(false)
+  }
+
+  async function updateRecipe(parsed: ParsedRecipe) {
+    if (!editingRecipe) return
+    const { data, error: updateError } = await supabase
+      .from('recipes')
+      .update({ ...parsed, updated_at: new Date().toISOString() })
+      .eq('id', editingRecipe.id)
+      .select()
+      .single()
+
+    if (updateError) throw new Error(updateError.message)
+    await cacheRecipe(data as Recipe)
+    setEditingRecipe(null)
   }
 
   async function toggleFavorite(recipe: Recipe) {
@@ -188,11 +203,20 @@ function RecipeApp({ userId }: { userId: string }) {
 
       {showAdd && <AddRecipe onSave={saveRecipe} onClose={() => setShowAdd(false)} />}
 
+      {editingRecipe && (
+        <AddRecipe
+          initialRecipe={editingRecipe}
+          onSave={updateRecipe}
+          onClose={() => setEditingRecipe(null)}
+        />
+      )}
+
       {selected && (
         <RecipeDetail
           recipe={selected}
           onBack={() => setSelectedId(null)}
           onFavorite={toggleFavorite}
+          onEdit={(recipe) => setEditingRecipe(recipe)}
           onDelete={removeRecipe}
         />
       )}

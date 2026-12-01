@@ -6,10 +6,11 @@ interface RecipeDetailProps {
   recipe: Recipe
   onBack: () => void
   onFavorite: (recipe: Recipe) => void
+  onEdit: (recipe: Recipe) => void
   onDelete: (recipe: Recipe) => void
 }
 
-export function RecipeDetail({ recipe, onBack, onFavorite, onDelete }: RecipeDetailProps) {
+export function RecipeDetail({ recipe, onBack, onFavorite, onEdit, onDelete }: RecipeDetailProps) {
   const [servings, setServings] = useState(recipe.servings)
   const factor = servings / Math.max(recipe.servings, 1)
 
@@ -75,9 +76,14 @@ export function RecipeDetail({ recipe, onBack, onFavorite, onDelete }: RecipeDet
               View original ↗
             </a>
           )}
-          <button className="danger" onClick={() => onDelete(recipe)}>
-            Delete
-          </button>
+          <div className="detail-action-buttons">
+            <button className="secondary" onClick={() => onEdit(recipe)}>
+              Edit
+            </button>
+            <button className="danger" onClick={() => onDelete(recipe)}>
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     </div>

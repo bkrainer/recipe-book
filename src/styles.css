@@ -448,13 +448,27 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+.detail-action-buttons {
+  display: flex;
+  gap: 8px;
 }
 
 .detail-actions a {
   color: var(--accent);
   font-size: 14px;
+}
+
+button.secondary {
+  border: 1px solid var(--line);
+  background: #fffdfa;
+  color: var(--accent-dark);
+  border-radius: 10px;
+  padding: 10px 14px;
 }
 
 button.danger {
