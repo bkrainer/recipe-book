@@ -51,7 +51,11 @@ Deno.serve(async (req) => {
     const text = payload.text?.trim()
 
     if (text) {
-      const recipe = await llmExtract(text, payload.sourceUrl?.trim() ?? '')
+      const sourceUrl = payload.sourceUrl?.trim() ?? ''
+      const recipe = looksLikeHtml(text)
+        ? parseJsonLd(text, sourceUrl) ?? (await llmExtract(htmlToText(text), sourceUrl))
+        : await llmExtract(text, sourceUrl)
+
       if (!recipe) return json({ error: 'Could not parse that text into a recipe.' }, 422)
       return json(recipe)
     }
@@ -60,7 +64,8 @@ Deno.serve(async (req) => {
     if (!target) return json({ error: 'Enter a valid recipe URL.' }, 400)
 
     const html = await fetchHtml(target)
-    const recipe = parseJsonLd(html, target) ?? (await llmExtract(htmlToText(html), target.toString()))
+    const recipe =
+      parseJsonLd(html, target.toString()) ?? (await llmExtract(htmlToText(html), target.toString()))
 
     if (!recipe) {
       return json(
@@ -98,6 +103,10 @@ function normalizeUrl(input: string): URL | null {
   }
 }
 
+function looksLikeHtml(text: string): boolean {
+  return /<(?:!doctype|html|head|body|script|main|article|div)\b/i.test(text)
+}
+
 async function fetchHtml(url: URL): Promise<string> {
   const response = await fetch(url, {
     headers: {
@@ -119,7 +128,7 @@ async function fetchHtml(url: URL): Promise<string> {
 // Tier 1: schema.org Recipe JSON-LD. Deterministic, free, covers most sites.
 // ---------------------------------------------------------------------------
 
-function parseJsonLd(html: string, pageUrl: URL): ParsedRecipe | null {
+function parseJsonLd(html: string, sourceUrl: string): ParsedRecipe | null {
   const scriptPattern =
     /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
 
@@ -132,7 +141,7 @@ function parseJsonLd(html: string, pageUrl: URL): ParsedRecipe | null {
       continue
     }
     const recipe = findRecipe(parsed)
-    if (recipe) return normalize(recipe, pageUrl.toString())
+    if (recipe) return normalize(recipe, sourceUrl)
   }
   return null
 }

@@ -70,8 +70,9 @@ The **Add recipe** sheet has three modes:
 - **Link** — fetches the page server-side and reads schema.org recipe data. If the page
   has no structured data and `LLM_API_KEY` is set, the Edge Function uses the LLM as a
   fallback.
-- **Paste** — paste recipe text from anywhere (including bot-protected sites). The pasted
-  text is sent to the Edge Function and parsed by the LLM.
+- **Paste** — paste recipe text from anywhere (including bot-protected sites). If you paste
+  HTML source and it contains schema.org recipe data, the parser uses that cheap path first;
+  otherwise it falls back to the LLM.
 - **Manual** — enter a title, ingredients, steps, and optional metadata directly.
 
 For LLM parsing, set `LLM_API_KEY` (and optionally `LLM_MODEL`, default `gpt-4o-mini`) as

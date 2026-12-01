@@ -162,7 +162,10 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
                   value={sourceUrl}
                   onChange={(event) => setSourceUrl(event.target.value)}
                 />
-                <p className="muted">Pasted text is sent to the recipe parser to extract ingredients and steps.</p>
+                <p className="muted">
+                  Paste plain recipe text, or paste a page&apos;s HTML source to try the free
+                  structured-data parser first.
+                </p>
               </>
             )}
 
