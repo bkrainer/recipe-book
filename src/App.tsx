@@ -55,6 +55,7 @@ function RecipeApp({ userId }: { userId: string }) {
   const [showAdd, setShowAdd] = useState(false)
   const [editingRecipe, setEditingRecipe] = useState<Recipe | null>(null)
   const [filter, setFilter] = useState<'all' | 'favorites'>('all')
+  const [query, setQuery] = useState('')
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
 
@@ -78,7 +79,17 @@ function RecipeApp({ userId }: { userId: string }) {
   }, [userId])
 
   const selected = recipes.find((recipe) => recipe.id === selectedId) ?? null
-  const visible = filter === 'favorites' ? recipes.filter((recipe) => recipe.is_favorite) : recipes
+  const normalizedQuery = query.trim().toLowerCase()
+  const visible = recipes
+    .filter((recipe) => (filter === 'favorites' ? recipe.is_favorite : true))
+    .filter((recipe) => {
+      if (!normalizedQuery) return true
+      const haystack = [recipe.title, recipe.description, ...recipe.ingredients]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(normalizedQuery)
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }))
 
   async function saveRecipe(parsed: ParsedRecipe) {
     const now = new Date().toISOString()
@@ -178,12 +189,32 @@ function RecipeApp({ userId }: { userId: string }) {
         </button>
       </div>
 
+      <div className="search">
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search recipes…"
+          aria-label="Search recipes"
+        />
+      </div>
+
       <main className="list">
         {visible.length === 0 ? (
           <div className="empty">
             <div className="empty-icon">🍳</div>
-            <h2>{filter === 'favorites' ? 'No favorites yet' : 'No recipes yet'}</h2>
-            <p>Paste a recipe link and keep only the parts you need.</p>
+            <h2>
+              {normalizedQuery
+                ? 'No matching recipes'
+                : filter === 'favorites'
+                  ? 'No favorites yet'
+                  : 'No recipes yet'}
+            </h2>
+            <p>
+              {normalizedQuery
+                ? 'Try a different search.'
+                : 'Paste a recipe link and keep only the parts you need.'}
+            </p>
           </div>
         ) : (
           visible.map((recipe) => (

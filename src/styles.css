@@ -223,6 +223,10 @@ button:disabled {
 .filters {
   display: flex;
   gap: 8px;
+  margin-bottom: 12px;
+}
+
+.search {
   margin-bottom: 16px;
 }
 
