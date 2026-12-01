@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
-type Mode = 'signin' | 'signup' | 'magic'
+type Mode = 'signin' | 'signup' | 'magic' | 'forgot' | 'reset'
 
 export function Auth() {
   const [mode, setMode] = useState<Mode>('signin')
@@ -11,6 +11,21 @@ export function Auth() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setMode('reset')
+        setSent(false)
+        setError('')
+        setNotice('Enter a new password for your account.')
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -26,6 +41,32 @@ export function Auth() {
       setBusy(false)
       if (error) setError(error.message)
       else setSent(true)
+      return
+    }
+
+    if (mode === 'forgot') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin,
+      })
+      setBusy(false)
+      if (error) setError(error.message)
+      else {
+        setSent(true)
+        setNotice('Check your email for a password reset link.')
+      }
+      return
+    }
+
+    if (mode === 'reset') {
+      const { error } = await supabase.auth.updateUser({ password })
+      setBusy(false)
+      if (error) {
+        setError(error.message)
+        return
+      }
+      setPassword('')
+      setNotice('Password updated. You can sign in now.')
+      setMode('signin')
       return
     }
 
@@ -59,30 +100,36 @@ export function Auth() {
         <h1>Recipe Book</h1>
         <p className="muted">Your recipes, without the ads and the life story.</p>
 
-        {sent ? (
+        {sent && mode === 'magic' ? (
           <div className="notice">
             Check your email and tap the sign-in link. It will open this app again.
           </div>
+        ) : sent && mode === 'forgot' ? (
+          <div className="notice">Check your email for a password reset link.</div>
         ) : (
           <form onSubmit={submit}>
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-
-            {mode !== 'magic' && (
+            {mode !== 'reset' && (
               <>
-                <label htmlFor="password">Password</label>
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
+              </>
+            )}
+
+            {mode !== 'magic' && mode !== 'forgot' && (
+              <>
+                <label htmlFor="password">{mode === 'reset' ? 'New password' : 'Password'}</label>
                 <input
                   id="password"
                   type="password"
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                   placeholder="At least 6 characters"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
@@ -99,13 +146,17 @@ export function Auth() {
                   ? 'Send magic link'
                   : mode === 'signup'
                     ? 'Create account'
-                    : 'Sign in'}
+                    : mode === 'forgot'
+                      ? 'Send reset link'
+                      : mode === 'reset'
+                        ? 'Update password'
+                        : 'Sign in'}
             </button>
           </form>
         )}
 
         {error && <p className="error">{error}</p>}
-        {notice && <div className="notice">{notice}</div>}
+        {notice && !sent && <div className="notice">{notice}</div>}
 
         {!sent && (
           <div className="auth-switch">
@@ -117,6 +168,11 @@ export function Auth() {
             {mode !== 'signup' && (
               <button type="button" className="text-button" onClick={() => setMode('signup')}>
                 Create account
+              </button>
+            )}
+            {mode === 'signin' && (
+              <button type="button" className="text-button" onClick={() => setMode('forgot')}>
+                Forgot password
               </button>
             )}
             {mode !== 'magic' && (
