@@ -322,7 +322,10 @@ async function llmExtract(text: string, sourceUrl: string): Promise<ParsedRecipe
     }),
   })
 
-  if (!response.ok) throw new Error(`LLM request failed (${response.status}).`)
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    throw new Error(`LLM request failed (${response.status}): ${detail.slice(0, 300)}`)
+  }
 
   const data = (await response.json()) as {
     choices?: Array<{ message?: { content?: string } }>
