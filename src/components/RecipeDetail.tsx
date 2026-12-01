@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { scaleIngredient } from '../lib/scale'
+import { RecipeImage } from './RecipeImage'
 import type { Recipe } from '../lib/types'
 
 interface RecipeDetailProps {
@@ -29,9 +30,7 @@ export function RecipeDetail({ recipe, onBack, onFavorite, onEdit, onDelete }: R
         </button>
       </header>
 
-      {recipe.image_url && (
-        <img className="hero" src={recipe.image_url} alt="" referrerPolicy="no-referrer" />
-      )}
+      <RecipeImage src={recipe.image_url} className="hero" />
 
       <div className="detail-body">
         <h1>{recipe.title}</h1>

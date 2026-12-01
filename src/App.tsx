@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AddRecipe } from './components/AddRecipe'
 import { Auth } from './components/Auth'
 import { RecipeDetail } from './components/RecipeDetail'
+import { RecipeImage } from './components/RecipeImage'
 import { cacheRecipe, cacheRecipes, db } from './lib/db'
 import { supabase, supabaseConfigured } from './lib/supabase'
 import type { ParsedRecipe, Recipe } from './lib/types'
@@ -196,11 +197,11 @@ function RecipeApp({ userId }: { userId: string }) {
         ) : (
           visible.map((recipe) => (
             <button className="card" key={recipe.id} onClick={() => setSelectedId(recipe.id)}>
-              {recipe.image_url ? (
-                <img className="card-image" src={recipe.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
-              ) : (
-                <div className="card-image placeholder">🍽️</div>
-              )}
+              <RecipeImage
+                src={recipe.image_url}
+                className="card-image"
+                fallback={<div className="card-image placeholder">🍽️</div>}
+              />
               <div className="card-body">
                 <div className="card-title">{recipe.title}</div>
                 <div className="card-meta">
