@@ -274,21 +274,25 @@ function htmlToText(html: string): string {
 
 // ---------------------------------------------------------------------------
 // Tier 2: LLM fallback for pasted text or pages without structured data.
-// Set LLM_API_KEY (and optionally LLM_MODEL) as Edge Function secrets.
+// Set LLM_API_KEY as an Edge Function secret. Optionally set LLM_API_URL and
+// LLM_MODEL to use an OpenAI-compatible provider such as Gemini.
 // ---------------------------------------------------------------------------
 
 async function llmExtract(text: string, sourceUrl: string): Promise<ParsedRecipe | null> {
   const apiKey = Deno.env.get('LLM_API_KEY')
   if (!apiKey) return null
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const apiUrl = Deno.env.get('LLM_API_URL') ?? 'https://api.openai.com/v1/chat/completions'
+  const model = Deno.env.get('LLM_MODEL') ?? 'gpt-4o-mini'
+
+  const response = await fetch(apiUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: Deno.env.get('LLM_MODEL') ?? 'gpt-4o-mini',
+      model,
       temperature: 0,
       response_format: { type: 'json_object' },
       messages: [

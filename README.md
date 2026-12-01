@@ -75,8 +75,19 @@ The **Add recipe** sheet has three modes:
   otherwise it falls back to the LLM.
 - **Manual** — enter a title, ingredients, steps, and optional metadata directly.
 
-For LLM parsing, set `LLM_API_KEY` (and optionally `LLM_MODEL`, default `gpt-4o-mini`) as
-Supabase Edge Function secrets.
+For LLM parsing, set Edge Function secrets:
+
+- `LLM_API_KEY` — required for paste parsing / LLM fallback
+- `LLM_API_URL` — optional; defaults to OpenAI chat completions
+- `LLM_MODEL` — optional; defaults to `gpt-4o-mini`
+
+Gemini example (OpenAI-compatible endpoint):
+
+```text
+LLM_API_KEY=your-gemini-key
+LLM_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+LLM_MODEL=gemini-2.5-flash
+```
 
 ## Backlog
 
