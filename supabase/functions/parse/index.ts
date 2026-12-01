@@ -103,6 +103,21 @@ function normalizeUrl(input: string): URL | null {
   }
 }
 
+function resolveUrl(value: string, base: string): string | null {
+  const trimmed = value.trim()
+  if (!trimmed) return null
+  try {
+    return new URL(trimmed).toString()
+  } catch {
+    if (!base) return null
+    try {
+      return new URL(trimmed, base).toString()
+    } catch {
+      return null
+    }
+  }
+}
+
 function looksLikeHtml(text: string): boolean {
   return /<(?:!doctype|html|head|body|script|main|article|div)\b/i.test(text)
 }
@@ -176,11 +191,12 @@ function isRecipe(record: Record<string, unknown>): boolean {
 }
 
 function normalize(value: Record<string, unknown>, fallbackSource: string): ParsedRecipe {
+  const source = resolveUrl(str(value.url) ?? str(value.source_url) ?? '', fallbackSource) ?? fallbackSource
   return {
     title: str(value.name) ?? 'Untitled recipe',
     description: str(value.description) ?? '',
-    source_url: str(value.url) ?? str(value.source_url) ?? fallbackSource,
-    image_url: imageUrl(value.image) ?? str(value.image_url) ?? '',
+    source_url: source,
+    image_url: resolveUrl(imageUrl(value.image) ?? str(value.image_url) ?? '', source) ?? '',
     ingredients: strings(value.recipeIngredient ?? value.ingredients),
     steps: instructions(value.recipeInstructions ?? value.steps),
     servings: servings(value.recipeYield ?? value.servings),
