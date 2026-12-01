@@ -1,25 +1,55 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
+type Mode = 'signin' | 'signup' | 'magic'
+
 export function Auth() {
+  const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
     setError('')
+    setNotice('')
 
-    const { error } = await supabase.auth.signInWithOtp({
+    if (mode === 'magic') {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email.trim(),
+        options: { emailRedirectTo: window.location.origin },
+      })
+      setBusy(false)
+      if (error) setError(error.message)
+      else setSent(true)
+      return
+    }
+
+    if (mode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+      })
+      setBusy(false)
+      if (error) {
+        setError(error.message)
+        return
+      }
+      if (data.session) return
+      setNotice('Account created. If email confirmation is enabled, check your email to confirm.')
+      return
+    }
+
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
+      password,
     })
-
     setBusy(false)
     if (error) setError(error.message)
-    else setSent(true)
   }
 
   return (
@@ -27,9 +57,7 @@ export function Auth() {
       <div className="auth-card">
         <div className="brand-mark">📖</div>
         <h1>Recipe Book</h1>
-        <p className="muted">
-          Your recipes, without the ads and the life story.
-        </p>
+        <p className="muted">Your recipes, without the ads and the life story.</p>
 
         {sent ? (
           <div className="notice">
@@ -47,16 +75,60 @@ export function Auth() {
               onChange={(event) => setEmail(event.target.value)}
               required
             />
+
+            {mode !== 'magic' && (
+              <>
+                <label htmlFor="password">Password</label>
+                <input
+                  id="password"
+                  type="password"
+                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  placeholder="At least 6 characters"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  minLength={6}
+                  required
+                />
+              </>
+            )}
+
             <button type="submit" disabled={busy}>
-              {busy ? 'Sending…' : 'Send magic link'}
+              {busy
+                ? 'Working…'
+                : mode === 'magic'
+                  ? 'Send magic link'
+                  : mode === 'signup'
+                    ? 'Create account'
+                    : 'Sign in'}
             </button>
           </form>
         )}
 
         {error && <p className="error">{error}</p>}
+        {notice && <div className="notice">{notice}</div>}
+
+        {!sent && (
+          <div className="auth-switch">
+            {mode !== 'signin' && (
+              <button type="button" className="text-button" onClick={() => setMode('signin')}>
+                Sign in with password
+              </button>
+            )}
+            {mode !== 'signup' && (
+              <button type="button" className="text-button" onClick={() => setMode('signup')}>
+                Create account
+              </button>
+            )}
+            {mode !== 'magic' && (
+              <button type="button" className="text-button" onClick={() => setMode('magic')}>
+                Email me a magic link
+              </button>
+            )}
+          </div>
+        )}
 
         <p className="fine-print">
-          No password. Use the same email on every device to see the same recipes.
+          Use the same account on every device to see the same recipes.
         </p>
       </div>
     </main>
