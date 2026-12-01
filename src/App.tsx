@@ -185,7 +185,12 @@ function RecipeApp({ userId }: { userId: string }) {
         ) : (
           visible.map((recipe) => (
             <button className="card" key={recipe.id} onClick={() => setSelectedId(recipe.id)}>
-              <div>
+              {recipe.image_url ? (
+                <img className="card-image" src={recipe.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="card-image placeholder">🍽️</div>
+              )}
+              <div className="card-body">
                 <div className="card-title">{recipe.title}</div>
                 <div className="card-meta">
                   {recipe.ingredients.length} ingredients · {recipe.servings} servings

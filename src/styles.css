@@ -239,18 +239,37 @@ button:disabled {
 .card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   width: 100%;
   text-align: left;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
-  padding: 16px;
+  padding: 10px;
 }
 
 .card:active {
   transform: scale(0.99);
+}
+
+.card-image {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #f4ece2;
+}
+
+.card-image.placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .card-title {
@@ -268,6 +287,7 @@ button:disabled {
 .star {
   color: #d97706;
   font-size: 22px;
+  flex-shrink: 0;
 }
 
 .empty {
