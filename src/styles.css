@@ -113,6 +113,21 @@ textarea {
   line-height: 1.5;
 }
 
+textarea.short {
+  min-height: 72px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field-row > div {
+  display: grid;
+  gap: 6px;
+}
+
 button[type='submit'],
 button.primary,
 .add-button {

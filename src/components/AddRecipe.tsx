@@ -1,12 +1,24 @@
 import { useState, type FormEvent } from 'react'
-import { parsePdf, parseRecipe, parseText } from '../lib/api'
+import { parseRecipe, parseText } from '../lib/api'
 import type { ParsedRecipe } from '../lib/types'
 
-type InputMode = 'url' | 'text' | 'pdf'
+type InputMode = 'url' | 'text' | 'manual'
 
 interface AddRecipeProps {
   onSave: (recipe: ParsedRecipe) => Promise<void>
   onClose: () => void
+}
+
+const emptyManual: ParsedRecipe = {
+  title: '',
+  description: '',
+  source_url: '',
+  image_url: '',
+  ingredients: [],
+  steps: [],
+  servings: 1,
+  prep_minutes: 0,
+  cook_minutes: 0,
 }
 
 export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
@@ -14,7 +26,9 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
   const [url, setUrl] = useState('')
   const [text, setText] = useState('')
   const [sourceUrl, setSourceUrl] = useState('')
-  const [file, setFile] = useState<File | null>(null)
+  const [manual, setManual] = useState<ParsedRecipe>(emptyManual)
+  const [ingredientsText, setIngredientsText] = useState('')
+  const [stepsText, setStepsText] = useState('')
   const [parsed, setParsed] = useState<ParsedRecipe | null>(null)
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -35,10 +49,6 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
     try {
       if (mode === 'url') setParsed(await parseRecipe(url.trim()))
       else if (mode === 'text') setParsed(await parseText(text, sourceUrl.trim()))
-      else {
-        if (!file) throw new Error('Choose a PDF first.')
-        setParsed(await parsePdf(file, sourceUrl.trim()))
-      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not read that recipe.')
     } finally {
@@ -46,7 +56,7 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
     }
   }
 
-  async function save() {
+  async function saveParsed() {
     if (!parsed) return
     setSaving(true)
     setError('')
@@ -58,10 +68,34 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
     }
   }
 
-  const busyLabel =
-    mode === 'url' ? 'Reading page…' : mode === 'pdf' ? 'Reading PDF…' : 'Reading text…'
+  async function saveManual(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+
+    const recipe: ParsedRecipe = {
+      ...manual,
+      title: manual.title.trim() || 'Untitled recipe',
+      description: manual.description.trim(),
+      source_url: manual.source_url.trim(),
+      image_url: manual.image_url.trim(),
+      ingredients: splitLines(ingredientsText),
+      steps: splitLines(stepsText),
+      servings: Math.max(1, Math.floor(manual.servings) || 1),
+      prep_minutes: Math.max(0, Math.floor(manual.prep_minutes) || 0),
+      cook_minutes: Math.max(0, Math.floor(manual.cook_minutes) || 0),
+    }
+
+    try {
+      await onSave(recipe)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not save the recipe.')
+      setSaving(false)
+    }
+  }
+
   const canSubmit =
-    !busy && (mode === 'url' ? Boolean(url.trim()) : mode === 'text' ? Boolean(text.trim()) : Boolean(file))
+    !busy && (mode === 'url' ? Boolean(url.trim()) : mode === 'text' ? Boolean(text.trim()) : false)
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
@@ -80,94 +114,163 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
           <button className={mode === 'text' ? 'chip active' : 'chip'} onClick={() => switchMode('text')}>
             Paste
           </button>
-          <button className={mode === 'pdf' ? 'chip active' : 'chip'} onClick={() => switchMode('pdf')}>
-            PDF
+          <button
+            className={mode === 'manual' ? 'chip active' : 'chip'}
+            onClick={() => switchMode('manual')}
+          >
+            Manual
           </button>
         </div>
 
-        <form onSubmit={load}>
-          {mode === 'url' && (
-            <>
-              <label htmlFor="recipe-url">Recipe URL</label>
-              <input
-                id="recipe-url"
-                type="url"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                placeholder="https://example.com/recipe"
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-                required
-              />
-            </>
-          )}
+        {mode !== 'manual' ? (
+          <form onSubmit={load}>
+            {mode === 'url' && (
+              <>
+                <label htmlFor="recipe-url">Recipe URL</label>
+                <input
+                  id="recipe-url"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  placeholder="https://example.com/recipe"
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  required
+                />
+              </>
+            )}
 
-          {mode === 'text' && (
-            <>
-              <label htmlFor="recipe-text">Paste recipe text</label>
-              <textarea
-                id="recipe-text"
-                placeholder={'Title\n\nIngredients\n1 cup flour\n...\n\nInstructions\nMix and bake.'}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                required
-              />
-              <label htmlFor="text-source">Original link (optional)</label>
-              <input
-                id="text-source"
-                type="url"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                placeholder="https://example.com/recipe"
-                value={sourceUrl}
-                onChange={(event) => setSourceUrl(event.target.value)}
-              />
-            </>
-          )}
+            {mode === 'text' && (
+              <>
+                <label htmlFor="recipe-text">Paste recipe text</label>
+                <textarea
+                  id="recipe-text"
+                  placeholder="Paste the recipe here — ingredients, steps, whatever you have."
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  required
+                />
+                <label htmlFor="text-source">Original link (optional)</label>
+                <input
+                  id="text-source"
+                  type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  placeholder="https://example.com/recipe"
+                  value={sourceUrl}
+                  onChange={(event) => setSourceUrl(event.target.value)}
+                />
+                <p className="muted">Pasted text is sent to the recipe parser to extract ingredients and steps.</p>
+              </>
+            )}
 
-          {mode === 'pdf' && (
-            <>
-              <label htmlFor="recipe-pdf">Choose a PDF</label>
-              <input
-                id="recipe-pdf"
-                type="file"
-                accept="application/pdf,.pdf"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-                required
-              />
-              <p className="muted">
-                Export a recipe page to PDF from Safari, then pick it here. The PDF stays on your
-                device; only the extracted text is sent for parsing.
-              </p>
-              <label htmlFor="pdf-source">Original link (optional)</label>
-              <input
-                id="pdf-source"
-                type="url"
-                inputMode="url"
-                autoCapitalize="none"
-                autoCorrect="off"
-                placeholder="https://example.com/recipe"
-                value={sourceUrl}
-                onChange={(event) => setSourceUrl(event.target.value)}
-              />
-            </>
-          )}
+            <button type="submit" disabled={!canSubmit}>
+              {busy ? 'Reading recipe…' : mode === 'url' ? 'Fetch recipe' : 'Parse text'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={saveManual}>
+            <label htmlFor="manual-title">Title</label>
+            <input
+              id="manual-title"
+              value={manual.title}
+              onChange={(event) => setManual({ ...manual, title: event.target.value })}
+              placeholder="Recipe name"
+              required
+            />
 
-          <button type="submit" disabled={!canSubmit}>
-            {busy ? busyLabel : 'Find recipe'}
-          </button>
-        </form>
+            <label htmlFor="manual-description">Description (optional)</label>
+            <textarea
+              id="manual-description"
+              className="short"
+              value={manual.description}
+              onChange={(event) => setManual({ ...manual, description: event.target.value })}
+              placeholder="Short note about the recipe"
+            />
 
-        {parsed && (
+            <label htmlFor="manual-source">Original link (optional)</label>
+            <input
+              id="manual-source"
+              type="url"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              value={manual.source_url}
+              onChange={(event) => setManual({ ...manual, source_url: event.target.value })}
+              placeholder="https://example.com/recipe"
+            />
+
+            <label htmlFor="manual-ingredients">Ingredients (one per line)</label>
+            <textarea
+              id="manual-ingredients"
+              value={ingredientsText}
+              onChange={(event) => setIngredientsText(event.target.value)}
+              placeholder={'1 cup flour\n2 eggs\n1/2 tsp salt'}
+              required
+            />
+
+            <label htmlFor="manual-steps">Steps (one per line)</label>
+            <textarea
+              id="manual-steps"
+              value={stepsText}
+              onChange={(event) => setStepsText(event.target.value)}
+              placeholder={'Mix dry ingredients.\nAdd eggs and stir.\nBake until golden.'}
+              required
+            />
+
+            <div className="field-row">
+              <div>
+                <label htmlFor="manual-servings">Servings</label>
+                <input
+                  id="manual-servings"
+                  type="number"
+                  min={1}
+                  value={manual.servings}
+                  onChange={(event) => setManual({ ...manual, servings: Number(event.target.value) })}
+                />
+              </div>
+              <div>
+                <label htmlFor="manual-prep">Prep min</label>
+                <input
+                  id="manual-prep"
+                  type="number"
+                  min={0}
+                  value={manual.prep_minutes}
+                  onChange={(event) =>
+                    setManual({ ...manual, prep_minutes: Number(event.target.value) })
+                  }
+                />
+              </div>
+              <div>
+                <label htmlFor="manual-cook">Cook min</label>
+                <input
+                  id="manual-cook"
+                  type="number"
+                  min={0}
+                  value={manual.cook_minutes}
+                  onChange={(event) =>
+                    setManual({ ...manual, cook_minutes: Number(event.target.value) })
+                  }
+                />
+              </div>
+            </div>
+
+            <button className="primary" type="submit" disabled={saving}>
+              {saving ? 'Saving…' : 'Save recipe'}
+            </button>
+          </form>
+        )}
+
+        {parsed && mode !== 'manual' && (
           <div className="preview">
             <h3>{parsed.title}</h3>
             {parsed.description && <p className="muted">{parsed.description}</p>}
             <p className="muted">
               {parsed.ingredients.length} ingredients · {parsed.steps.length} steps
             </p>
-            <button className="primary" onClick={save} disabled={saving}>
+            <button className="primary" onClick={saveParsed} disabled={saving}>
               {saving ? 'Saving…' : 'Save recipe'}
             </button>
           </div>
@@ -177,4 +280,11 @@ export function AddRecipe({ onSave, onClose }: AddRecipeProps) {
       </section>
     </div>
   )
+}
+
+function splitLines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim())
+    .filter(Boolean)
 }

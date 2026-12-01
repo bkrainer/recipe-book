@@ -50,28 +50,24 @@ Deno.serve(async (req) => {
     const payload = (await req.json().catch(() => ({}))) as ParsePayload
     const text = payload.text?.trim()
 
-    // Pasted text / PDF text. No page fetch is needed.
     if (text) {
-      const pageUrl = normalizeUrl(payload.sourceUrl ?? '') ?? new URL('https://recipe.local/')
-      const sourceUrl = pageUrl.hostname === 'recipe.local' ? '' : pageUrl.toString()
-      const recipe = parseRecipeText(text, sourceUrl) ?? (await llmExtract(text, sourceUrl))
-      if (!recipe) {
-        return json({ error: 'Could not find ingredients or instructions in that text.' }, 422)
-      }
+      const recipe = await llmExtract(text, payload.sourceUrl?.trim() ?? '')
+      if (!recipe) return json({ error: 'Could not parse that text into a recipe.' }, 422)
       return json(recipe)
     }
 
-    // URL / HTML.
     const target = normalizeUrl(payload.url ?? '')
     if (!target) return json({ error: 'Enter a valid recipe URL.' }, 400)
 
     const html = await fetchHtml(target)
-    const recipe =
-      parseJsonLd(html, target) ?? (await llmExtract(htmlToText(html), target.toString()))
+    const recipe = parseJsonLd(html, target) ?? (await llmExtract(htmlToText(html), target.toString()))
 
     if (!recipe) {
       return json(
-        { error: 'No Recipe data found on that page. Try a different recipe site.' },
+        {
+          error:
+            'No recipe data found on that page. If the site blocks fetching, paste the recipe text instead.',
+        },
         422,
       )
     }
@@ -96,8 +92,7 @@ function normalizeUrl(input: string): URL | null {
   const trimmed = input.trim()
   if (!trimmed) return null
   try {
-    if (/^https?:\/\//i.test(trimmed)) return new URL(trimmed)
-    return new URL(`https://${trimmed}`)
+    return new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`)
   } catch {
     return null
   }
@@ -137,7 +132,7 @@ function parseJsonLd(html: string, pageUrl: URL): ParsedRecipe | null {
       continue
     }
     const recipe = findRecipe(parsed)
-    if (recipe) return normalize(recipe, pageUrl)
+    if (recipe) return normalize(recipe, pageUrl.toString())
   }
   return null
 }
@@ -171,235 +166,19 @@ function isRecipe(record: Record<string, unknown>): boolean {
   return false
 }
 
-function normalize(value: Record<string, unknown>, pageUrl: URL): ParsedRecipe {
+function normalize(value: Record<string, unknown>, fallbackSource: string): ParsedRecipe {
   return {
     title: str(value.name) ?? 'Untitled recipe',
     description: str(value.description) ?? '',
-    source_url: str(value.url) ?? pageUrl.toString(),
-    image_url: imageUrl(value.image) ?? '',
-    ingredients: strings(value.recipeIngredient),
-    steps: instructions(value.recipeInstructions),
-    servings: servings(value.recipeYield),
-    prep_minutes: minutes(value.prepTime),
-    cook_minutes: minutes(value.cookTime),
+    source_url: str(value.url) ?? str(value.source_url) ?? fallbackSource,
+    image_url: imageUrl(value.image) ?? str(value.image_url) ?? '',
+    ingredients: strings(value.recipeIngredient ?? value.ingredients),
+    steps: instructions(value.recipeInstructions ?? value.steps),
+    servings: servings(value.recipeYield ?? value.servings),
+    prep_minutes: minutes(value.prepTime ?? value.prep_minutes),
+    cook_minutes: minutes(value.cookTime ?? value.cook_minutes),
   }
 }
-
-// ---------------------------------------------------------------------------
-// Tier 1b: pasted text / PDF text. Heuristic extraction, no API key needed.
-// Handles plain text and Jina Reader markdown.
-// ---------------------------------------------------------------------------
-
-function parseRecipeText(rawText: string, sourceUrl: string): ParsedRecipe | null {
-  const raw = rawText.replace(/\r\n?/g, '\n')
-  const lines = raw.split('\n').map(cleanLine).filter(Boolean)
-  if (lines.length === 0) return null
-
-  const titleMeta = lines.find((line) => /^title\s*:/i.test(line))
-  const title = titleMeta
-    ? stripMarker(titleMeta.replace(/^title\s*:\s*/i, ''))
-    : stripMarker(lines.find((line) => !isMetadataLine(line) && !isHeading(line)) ?? lines[0])
-
-  if (!title) return null
-
-  const sourceMeta = lines.find((line) => /^url source\s*:/i.test(line))
-  const finalSource = sourceUrl || (sourceMeta ? stripMarker(sourceMeta.replace(/^url source\s*:\s*/i, '')) : '')
-
-  const description =
-    stripMarker(lines.find((line) => /^description\s*:/i.test(line))?.replace(/^description\s*:\s*/i, '') ?? '') ||
-    stripMarker(lines.find((line) => /^_[^_]+_$/.test(line)) ?? '') ||
-    stripMarker(
-      lines
-        .slice(1, Math.max(1, lines.findIndex(isHeading)))
-        .find(
-          (line) =>
-            !isMetadataLine(line) &&
-            !isHeading(line) &&
-            !isMarkedLine(line) &&
-            line.length >= 20 &&
-            line.length <= 300 &&
-            /[.!?]$/.test(line),
-        ) ?? '',
-    )
-
-  const image =
-    raw.match(/https?:\/\/[^\s)]+?\.(?:jpe?g|png|webp)(?:\?[^\s)]*)?/i)?.[0] ?? ''
-
-  const foundIngredients = findIngredients(lines)
-  const steps = findSteps(lines, foundIngredients.endIndex)
-
-  if (foundIngredients.items.length === 0 && steps.length === 0) return null
-
-  return {
-    title,
-    description,
-    source_url: finalSource,
-    image_url: image,
-    ingredients: foundIngredients.items,
-    steps,
-    servings: servingsFromText(raw),
-    prep_minutes: minutesFromText(raw, 'prep'),
-    cook_minutes: minutesFromText(raw, 'cook'),
-  }
-}
-
-function findIngredients(lines: string[]): { items: string[]; endIndex: number } {
-  const checkboxIndex = lines.findIndex((line) => /^\s*(?:[*•-]\s*)?[▢☐✅]\s+/.test(line))
-  if (checkboxIndex >= 0) {
-    const run = collectRun(lines, checkboxIndex, (line) =>
-      /^\s*(?:[*•-]\s*)?[▢☐✅]\s+/.test(line),
-    )
-    if (run.items.length > 0) return { items: run.items, endIndex: run.endIndex }
-  }
-
-  const headingIndex = findHeading(lines, /^(ingredients?|what you(?:'|’)?ll need|you will need|shopping list)\b/i)
-  if (headingIndex >= 0) {
-    const section = collectSection(lines, headingIndex + 1, 'ingredients')
-    if (section.length > 0) return { items: section, endIndex: headingIndex + section.length }
-  }
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]
-    if (!/^\s*(?:\d+[.)]|[*•-])\s+/.test(line) || !looksLikeIngredient(line)) continue
-    const run = collectRun(
-      lines,
-      i,
-      (candidate) => /^\s*(?:\d+[.)]|[*•-])\s+/.test(candidate) && looksLikeIngredient(candidate),
-    )
-    if (run.items.length >= 2) return { items: run.items, endIndex: run.endIndex }
-  }
-
-  return { items: [], endIndex: -1 }
-}
-
-function findSteps(lines: string[], afterIndex: number): string[] {
-  for (let i = afterIndex + 1; i < lines.length; i++) {
-    const marker = lines[i].match(/^\s*(\d+[.)]|[*•-])\s+/)?.[1]
-    if (!marker || stripMarker(lines[i]).length < 20) continue
-    const run = collectRun(lines, i, (line) => {
-      const nextMarker = line.match(/^\s*(\d+[.)]|[*•-])\s+/)?.[1]
-      return nextMarker === marker && stripMarker(line).length >= 20
-    })
-    if (run.items.length > 0) return run.items
-  }
-
-  const headingIndex = findHeading(
-    lines,
-    /^(instructions?|directions?|method|steps?|how to make|preparation)\b/i,
-    Math.max(0, afterIndex),
-  )
-  if (headingIndex >= 0) return collectSection(lines, headingIndex + 1, 'steps')
-
-  return []
-}
-
-function collectRun(
-  lines: string[],
-  start: number,
-  predicate: (line: string) => boolean,
-): { items: string[]; endIndex: number } {
-  const items: string[] = []
-  let blanks = 0
-  let endIndex = start
-
-  for (let i = start; i < lines.length; i++) {
-    const line = lines[i]
-    if (!line) {
-      blanks += 1
-      if (items.length > 0 && blanks > 1) break
-      continue
-    }
-    blanks = 0
-    if (!predicate(line)) {
-      if (items.length > 0) break
-      continue
-    }
-    items.push(stripMarker(line))
-    endIndex = i
-  }
-
-  return { items, endIndex }
-}
-
-function collectSection(lines: string[], start: number, kind: 'ingredients' | 'steps'): string[] {
-  const items: string[] = []
-
-  for (let i = start; i < lines.length; i++) {
-    const line = lines[i]
-    if (isHeading(line) && i !== start) break
-    if (kind === 'ingredients') {
-      if (looksLikeIngredient(line) || isMarkedLine(line)) items.push(stripMarker(line))
-    } else if (/^\s*(?:\d+[.)]|[*•-])\s+/.test(line) || line.length >= 12) {
-      items.push(stripMarker(line))
-    }
-  }
-
-  return items
-}
-
-function findHeading(lines: string[], pattern: RegExp, start = 0): number {
-  return lines.findIndex((line, index) => index >= start && pattern.test(line) && isHeading(line))
-}
-
-function isHeading(line: string): boolean {
-  if (/^#{1,6}\s/.test(line)) return true
-  if (line.length > 60) return false
-  return /^(ingredients?|instructions?|directions?|method|steps?|how to make|preparation|notes?|nutrition|serving|why|equipment)\b/i.test(
-    line,
-  )
-}
-
-function isMetadataLine(line: string): boolean {
-  return /^(title|url source|published time|markdown content|description)\s*:/i.test(line)
-}
-
-function isMarkedLine(line: string): boolean {
-  return /^\s*(?:[▢☐✅*•-]|\d+[.)])\s+/.test(line)
-}
-
-function looksLikeIngredient(line: string): boolean {
-  const value = stripMarker(line)
-  return (
-    value.length >= 2 &&
-    (/\d|\//.test(value) ||
-      /\b(cup|tbsp|tsp|ounce|oz|gram|g|kg|ml|l|clove|pinch|salt|pepper|oil|tofu|milk|sugar)\b/i.test(
-        value,
-      ))
-  )
-}
-
-function stripMarker(line: string): string {
-  return cleanLine(
-    line
-      .replace(/^#{1,6}\s*/, '')
-      .replace(/^\s*(?:[*•-]\s+)?/, '')
-      .replace(/^\s*[▢☐✅]\s+/, '')
-      .replace(/^\s*\d+[.)]\s+/, '')
-      .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/\*\*/g, '')
-      .replace(/^_|_$/g, '')
-      .replace(/^["']|["']$/g, ''),
-  )
-}
-
-function servingsFromText(text: string): number {
-  const match = text.match(/\b(?:servings?|serves|yield)\s*:?\s*(\d+)/i)
-  return match ? Math.max(1, Number(match[1])) : 1
-}
-
-function minutesFromText(text: string, kind: 'prep' | 'cook'): number {
-  const match = text.match(
-    new RegExp(`\\b${kind}(?:\\s+time)?\\s*:?\\s*(\\d+)\\s*(min|mins|minutes|h|hour|hours)`, 'i'),
-  )
-  if (!match) return 0
-  const amount = Number(match[1])
-  return /^h/i.test(match[2]) ? amount * 60 : amount
-}
-
-// ---------------------------------------------------------------------------
-// Shared helpers.
-// ---------------------------------------------------------------------------
 
 function str(value: unknown): string | null {
   if (typeof value === 'string') return value
@@ -449,6 +228,7 @@ function servings(value: unknown): number {
 }
 
 function minutes(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.max(0, Math.floor(value))
   const text = str(value)?.toUpperCase() ?? ''
   const hours = text.match(/(\d+)\s*H/)
   const mins = text.match(/(\d+)\s*M/)
@@ -458,43 +238,33 @@ function minutes(value: unknown): number {
   return fallback ? Number(fallback[0]) : 0
 }
 
-function decodeEntities(text: string): string {
+function clean(text: string): string {
   return text
+    .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-}
-
-function cleanLine(text: string): string {
-  return decodeEntities(text)
-    .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-function clean(text: string): string {
-  return cleanLine(text)
-}
-
 function htmlToText(html: string): string {
-  return decodeEntities(
-    html
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '\n')
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<[^>]*>/g, ' '),
-  )
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<\/(p|div|li|h[1-6]|tr)>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n\s*\n\s*\n+/g, '\n\n')
     .slice(0, 60_000)
 }
 
 // ---------------------------------------------------------------------------
-// Tier 2: optional LLM fallback for text without useful structure.
+// Tier 2: LLM fallback for pasted text or pages without structured data.
 // Set LLM_API_KEY (and optionally LLM_MODEL) as Edge Function secrets.
 // ---------------------------------------------------------------------------
 
@@ -516,9 +286,9 @@ async function llmExtract(text: string, sourceUrl: string): Promise<ParsedRecipe
         {
           role: 'system',
           content:
-            'Extract recipe data from text. Ignore navigation, ads, and stories. Return only JSON with keys: title, description, source_url, image_url, ingredients (string array), steps (string array), servings (number), prep_minutes (number), cook_minutes (number).',
+            'Extract recipe data from the provided text. Ignore navigation, ads, and stories. Return only JSON with keys: title, description, source_url, image_url, ingredients (string array), steps (string array), servings (number), prep_minutes (number), cook_minutes (number). Use empty string/array/0 when unknown.',
         },
-        { role: 'user', content: `Page URL: ${sourceUrl || 'unknown'}\n\n${text.slice(0, 60_000)}` },
+        { role: 'user', content: `Source URL: ${sourceUrl || 'unknown'}\n\n${text.slice(0, 60_000)}` },
       ],
     }),
   })
@@ -532,5 +302,5 @@ async function llmExtract(text: string, sourceUrl: string): Promise<ParsedRecipe
   if (!content) return null
 
   const parsed = JSON.parse(content) as Record<string, unknown>
-  return normalize({ ...parsed, url: sourceUrl }, new URL('https://recipe.local/'))
+  return normalize(parsed, sourceUrl)
 }

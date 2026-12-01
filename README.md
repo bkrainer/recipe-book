@@ -67,20 +67,20 @@ favorites.
 
 The **Add recipe** sheet has three modes:
 
-- **Link** — fetches the page server-side and reads schema.org recipe data.
-- **Paste** — pastes recipe text from anywhere, including bot-protected sites.
-- **PDF** — picks a PDF exported from Safari. Text is extracted in the browser, and only
-  the extracted text is sent to the parser.
+- **Link** — fetches the page server-side and reads schema.org recipe data. If the page
+  has no structured data and `LLM_API_KEY` is set, the Edge Function uses the LLM as a
+  fallback.
+- **Paste** — paste recipe text from anywhere (including bot-protected sites). The pasted
+  text is sent to the Edge Function and parsed by the LLM.
+- **Manual** — enter a title, ingredients, steps, and optional metadata directly.
 
-For pasted text and PDFs, a deterministic parser looks for ingredient and instruction
-sections. If an `LLM_API_KEY` secret is set on the Edge Function, it can also handle
-messier text.
+For LLM parsing, set `LLM_API_KEY` (and optionally `LLM_MODEL`, default `gpt-4o-mini`) as
+Supabase Edge Function secrets.
 
 ## Backlog
 
+- PDF upload/import.
 - Optional iOS Shortcut to hand a page from Safari to the app.
-- Jina Reader fallback for URLs that block server-side fetching.
-- Better time/serving extraction from free-form text.
 
 ## Notes
 
