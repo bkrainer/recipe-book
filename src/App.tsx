@@ -11,6 +11,7 @@ import type { ParsedRecipe, Recipe } from './lib/types'
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -20,8 +21,9 @@ export default function App() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setRecovery(true)
     })
 
     return () => subscription.unsubscribe()
@@ -40,6 +42,7 @@ export default function App() {
     )
   }
 
+  if (recovery) return <Auth initialMode="reset" onRecoveryDone={() => setRecovery(false)} />
   if (!session) return <Auth />
 
   return <RecipeApp userId={session.user.id} />

@@ -1,37 +1,29 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'signin' | 'signup' | 'magic' | 'forgot' | 'reset'
 
-export function Auth() {
-  const [mode, setMode] = useState<Mode>('signin')
+interface AuthProps {
+  initialMode?: Mode
+  onRecoveryDone?: () => void
+}
+
+export function Auth({ initialMode = 'signin', onRecoveryDone }: AuthProps) {
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-
-  useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setMode('reset')
-        setSent(false)
-        setError('')
-        setNotice('Enter a new password for your account.')
-      }
-    })
-
-    return () => subscription.unsubscribe()
-  }, [])
+  const [notice, setNotice] = useState(
+    initialMode === 'reset' ? 'Enter a new password for your account.' : '',
+  )
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setBusy(true)
     setError('')
-    setNotice('')
+    if (mode !== 'reset') setNotice('')
 
     if (mode === 'magic') {
       const { error } = await supabase.auth.signInWithOtp({
@@ -65,8 +57,8 @@ export function Auth() {
         return
       }
       setPassword('')
-      setNotice('Password updated. You can sign in now.')
-      setMode('signin')
+      setNotice('')
+      onRecoveryDone?.()
       return
     }
 
@@ -158,7 +150,7 @@ export function Auth() {
         {error && <p className="error">{error}</p>}
         {notice && !sent && <div className="notice">{notice}</div>}
 
-        {!sent && (
+        {!sent && mode !== 'reset' && (
           <div className="auth-switch">
             {mode !== 'signin' && (
               <button type="button" className="text-button" onClick={() => setMode('signin')}>
