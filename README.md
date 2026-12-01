@@ -63,11 +63,24 @@ Open the deployed URL in Safari → **Share** → **Add to Home Screen**. Sign i
 link once. Use the same email on another device and you'll see the same recipes and
 favorites.
 
+## Adding recipes
+
+The **Add recipe** sheet has three modes:
+
+- **Link** — fetches the page server-side and reads schema.org recipe data.
+- **Paste** — pastes recipe text from anywhere, including bot-protected sites.
+- **PDF** — picks a PDF exported from Safari. Text is extracted in the browser, and only
+  the extracted text is sent to the parser.
+
+For pasted text and PDFs, a deterministic parser looks for ingredient and instruction
+sections. If an `LLM_API_KEY` secret is set on the Edge Function, it can also handle
+messier text.
+
 ## Backlog
 
-- PDF upload / import for recipes from sites that block server-side fetching.
-- Manual paste mode as a fallback for bot-protected pages.
 - Optional iOS Shortcut to hand a page from Safari to the app.
+- Jina Reader fallback for URLs that block server-side fetching.
+- Better time/serving extraction from free-form text.
 
 ## Notes
 
