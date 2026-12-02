@@ -3,11 +3,12 @@ import { useEffect, useState, type ReactNode } from 'react'
 interface RecipeImageProps {
   src: string
   className: string
+  alt?: string
   fallback?: ReactNode
 }
 
 /** Renders a recipe image, falling back gracefully when the source blocks hotlinking. */
-export function RecipeImage({ src, className, fallback = null }: RecipeImageProps) {
+export function RecipeImage({ src, className, alt = '', fallback = null }: RecipeImageProps) {
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
@@ -20,7 +21,7 @@ export function RecipeImage({ src, className, fallback = null }: RecipeImageProp
     <img
       className={className}
       src={src}
-      alt=""
+      alt={alt}
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

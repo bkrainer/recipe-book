@@ -1,10 +1,16 @@
-const CACHE = 'recipe-book-v1'
+const CACHE = 'recipe-book-v3'
 const SHELL = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
+  '/fonts/literata-latin.woff2',
+  '/fonts/literata-latin-ext.woff2',
+  '/fonts/kalam-400-latin.woff2',
+  '/fonts/kalam-400-latin-ext.woff2',
+  '/fonts/kalam-700-latin.woff2',
+  '/fonts/kalam-700-latin-ext.woff2',
 ]
 
 self.addEventListener('install', (event) => {

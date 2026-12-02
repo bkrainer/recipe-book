@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T19:35:38.291Z",
+  "title": "Design System: Recipe Book",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f7f2e6",
+        "tonalRamp": [
+          "#342c18",
+          "#574929",
+          "#856b2e",
+          "#ab8a3b",
+          "#c4a354",
+          "#d5be85",
+          "#e8dabb",
+          "#f4f0e7"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#fbf7ee",
+        "tonalRamp": [
+          "#372d16",
+          "#5b4a24",
+          "#8e6d25",
+          "#b68d2f",
+          "#d0a649",
+          "#ddc07d",
+          "#ecdbb6",
+          "#f5f0e5"
+        ]
+      },
+      "paper-shade": {
+        "role": "neutral",
+        "displayName": "Paper Shade",
+        "canonical": "#efe7d6",
+        "tonalRamp": [
+          "#322a1b",
+          "#53472c",
+          "#7e6734",
+          "#a38443",
+          "#bc9d5c",
+          "#cfba8b",
+          "#e4d8be",
+          "#f3efe8"
+        ]
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#e6ddcb",
+        "tonalRamp": [
+          "#30291d",
+          "#4f4530",
+          "#77633c",
+          "#997f4d",
+          "#b29966",
+          "#c9b692",
+          "#e0d6c2",
+          "#f2efe9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm Ink",
+        "canonical": "#27211a",
+        "tonalRamp": [
+          "#2c2721",
+          "#494037",
+          "#6a5b48",
+          "#89745d",
+          "#a28e76",
+          "#bdaf9e",
+          "#dad2c8",
+          "#f0edeb"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#5a5245",
+        "tonalRamp": [
+          "#2a2723",
+          "#46413a",
+          "#645c4e",
+          "#817664",
+          "#9b907e",
+          "#b8b0a3",
+          "#d7d2cb",
+          "#efeeeb"
+        ]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Faint Ink",
+        "canonical": "#6f6655",
+        "tonalRamp": [
+          "#2a2723",
+          "#46423a",
+          "#645d4e",
+          "#817764",
+          "#9b917e",
+          "#b8b1a3",
+          "#d7d3cb",
+          "#efeeeb"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Cool Rule",
+        "canonical": "#cbd3d1",
+        "tonalRamp": [
+          "#242827",
+          "#3c4342",
+          "#52605d",
+          "#6a7c77",
+          "#839591",
+          "#a7b4b1",
+          "#cdd5d3",
+          "#eceeee"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#a9b6b4",
+        "tonalRamp": [
+          "#242828",
+          "#3c4342",
+          "#52605e",
+          "#6a7c79",
+          "#839592",
+          "#a7b4b2",
+          "#ced5d4",
+          "#eceeee"
+        ]
+      },
+      "paper-edge": {
+        "role": "neutral",
+        "displayName": "Paper Edge",
+        "canonical": "#d8cdb8",
+        "tonalRamp": [
+          "#2e291e",
+          "#4d4433",
+          "#726141",
+          "#927d53",
+          "#ac966d",
+          "#c4b497",
+          "#ded5c4",
+          "#f1eeea"
+        ]
+      },
+      "oxblood": {
+        "role": "primary",
+        "displayName": "Oxblood",
+        "canonical": "#9a3a2e",
+        "tonalRamp": [
+          "#351b18",
+          "#582d28",
+          "#87362b",
+          "#ae4538",
+          "#c75e51",
+          "#d78d84",
+          "#e9bfba",
+          "#f4e8e6"
+        ]
+      },
+      "oxblood-deep": {
+        "role": "primary",
+        "displayName": "Oxblood Deep",
+        "canonical": "#7d2b22",
+        "tonalRamp": [
+          "#361a17",
+          "#592b26",
+          "#8a3229",
+          "#b14134",
+          "#cb5a4e",
+          "#da8a81",
+          "#eabdb8",
+          "#f4e7e6"
+        ]
+      },
+      "oxblood-wash": {
+        "role": "primary",
+        "displayName": "Oxblood Wash",
+        "canonical": "#f1ded7",
+        "tonalRamp": [
+          "#332019",
+          "#55362a",
+          "#824630",
+          "#a75b3e",
+          "#c17458",
+          "#d39c88",
+          "#e6c7bc",
+          "#f3eae7"
+        ]
+      },
+      "brass": {
+        "role": "secondary",
+        "displayName": "Brass",
+        "canonical": "#a97822",
+        "tonalRamp": [
+          "#382b14",
+          "#5d4822",
+          "#926921",
+          "#bb872a",
+          "#d5a044",
+          "#e1bc7a",
+          "#eed9b4",
+          "#f5efe5"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#962d25",
+        "tonalRamp": [
+          "#361816",
+          "#5b2925",
+          "#8c2d26",
+          "#b53a31",
+          "#ce544a",
+          "#dc857f",
+          "#ebbab7",
+          "#f5e7e6"
+        ]
+      },
+      "danger-wash": {
+        "role": "neutral",
+        "displayName": "Danger Wash",
+        "canonical": "#f8e8e3",
+        "tonalRamp": [
+          "#361e16",
+          "#5b3225",
+          "#8c3f26",
+          "#b45031",
+          "#ce6a4b",
+          "#dc957f",
+          "#ebc3b7",
+          "#f5e9e6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Hand Display",
+        "purpose": "App name and auth headline only."
+      },
+      "title": {
+        "displayName": "Hand Title",
+        "purpose": "Recipe names in the index; regular weight Kalam."
+      },
+      "body": {
+        "displayName": "Reading Serif",
+        "purpose": "Ingredients, steps, prose, and controls."
+      },
+      "label": {
+        "displayName": "Small Caps Label",
+        "purpose": "Field labels, counts, and photo captions."
+      }
+    },
+    "shadows": [
+      {
+        "name": "desk-sheet",
+        "value": "0 0 0 1px rgba(90,73,48,0.06), 0 30px 80px rgba(56,42,24,0.12)",
+        "purpose": "The paper app on desktop."
+      },
+      {
+        "name": "auth-sheet",
+        "value": "0 0 0 1px rgba(90,73,48,0.08), 0 24px 70px rgba(56,42,24,0.16)",
+        "purpose": "The signed-out paper card."
+      },
+      {
+        "name": "sheet-lift",
+        "value": "0 -18px 60px rgba(40,30,18,0.22)",
+        "purpose": "The bottom add/edit sheet."
+      },
+      {
+        "name": "photo-mat",
+        "value": "0 10px 26px rgba(70,52,30,0.12)",
+        "purpose": "The detail photo frame."
+      },
+      {
+        "name": "thumbnail",
+        "value": "0 2px 5px rgba(70,55,35,0.1)",
+        "purpose": "Square index thumbnails."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-page",
+        "value": "cubic-bezier(0.22, 0.9, 0.28, 1)",
+        "purpose": "Default easing for state and page transitions."
+      },
+      {
+        "name": "check-strike",
+        "value": "strike 0.2s cubic-bezier(0.22, 0.9, 0.28, 1) forwards",
+        "purpose": "The one authored cooking motion: the hand-tilted ingredient strike."
+      },
+      {
+        "name": "sheet-in",
+        "value": "sheet-in 0.22s cubic-bezier(0.22, 0.9, 0.28, 1)",
+        "purpose": "Bottom sheet entrance."
+      },
+      {
+        "name": "page-in",
+        "value": "page-in 0.2s cubic-bezier(0.22, 0.9, 0.28, 1)",
+        "purpose": "Detail page entrance."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "380px"
+      },
+      {
+        "name": "desktop",
+        "value": "700px"
+      },
+      {
+        "name": "app-max",
+        "value": "780px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Oxblood action for saving, importing, and the add bar.",
+      "html": "<button class=\"ds-btn-primary\">Save recipe</button>",
+      "css": ".ds-btn-primary { font-family: var(--font-ui, Georgia, serif); font-size: 0.95rem; font-weight: 600; color: var(--paper-2, #fbf7ee); background: var(--accent, #9a3a2e); border: 1px solid var(--accent-deep, #7d2b22); border-radius: 4px; min-height: 48px; padding: 0 20px; box-shadow: 0 8px 20px rgba(122,42,32,0.2), inset 0 1px 0 rgba(255,255,255,0.12); cursor: pointer; transition: background-color .15s cubic-bezier(.22,.9,.28,1), transform .12s cubic-bezier(.22,.9,.28,1); } .ds-btn-primary:hover { background: var(--accent-deep, #7d2b22); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #9a3a2e); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet paper button beside the primary action.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary { font-family: var(--font-ui, Georgia, serif); font-size: 0.95rem; font-weight: 600; color: var(--ink, #27211a); background: var(--paper-2, #fbf7ee); border: 1px solid var(--rule-strong, #a9b6b4); border-radius: 4px; min-height: 48px; padding: 0 20px; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; } .ds-btn-secondary:hover { background: var(--paper-deep, #efe7d6); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #9a3a2e); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "refersTo": "text-action",
+      "description": "Underlined or bare inline action for edit, delete, and sign out.",
+      "html": "<button class=\"ds-text-action\">Edit</button>",
+      "css": ".ds-text-action { font-family: var(--font-ui, Georgia, serif); font-size: 0.85rem; color: var(--ink-soft, #5a5245); background: none; border: 0; min-height: 44px; padding: 0 8px; cursor: pointer; transition: color .15s ease; } .ds-text-action:hover { color: var(--ink, #27211a); } .ds-text-action:focus-visible { outline: 2px solid var(--accent, #9a3a2e); outline-offset: 3px; } .ds-text-action--danger { color: var(--danger, #962d25); }"
+    },
+    {
+      "name": "Rule Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Boxless field: a single rule that turns oxblood on focus.",
+      "html": "<label class=\"ds-field\"><span>Title</span><input type=\"text\" placeholder=\"Sunday gravy\" /></label>",
+      "css": ".ds-field { display: grid; gap: 5px; font-family: var(--font-ui, Georgia, serif); } .ds-field > span { color: var(--ink-soft, #5a5245); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; } .ds-field input { width: 100%; border: 0; border-bottom: 1px solid var(--rule-strong, #a9b6b4); border-radius: 0; background: transparent; padding: 11px 2px; font: inherit; font-size: 1rem; color: var(--ink, #27211a); transition: border-color .15s ease, box-shadow .15s ease; } .ds-field input::placeholder { color: var(--ink-faint, #6f6655); opacity: 1; } .ds-field input:focus { outline: none; border-bottom-color: var(--accent, #9a3a2e); box-shadow: 0 1px 0 var(--accent, #9a3a2e); }"
+    },
+    {
+      "name": "Search Line",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The index search: an icon and an underlined 44px input.",
+      "html": "<div class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"6.4\"/><path d=\"m16 16 4.3 4.3\"/></svg><input type=\"search\" placeholder=\"Search recipes\" aria-label=\"Search recipes\" /></div>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 10px; padding: 0 2px 8px; border-bottom: 1px solid var(--rule-strong, #a9b6b4); color: var(--ink-soft, #5a5245); transition: border-color .15s ease, box-shadow .15s ease; } .ds-search:focus-within { border-bottom-color: var(--accent, #9a3a2e); box-shadow: 0 1px 0 var(--accent, #9a3a2e); } .ds-search svg { flex: none; } .ds-search input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; font-family: var(--font-ui, Georgia, serif); font-size: 1rem; color: var(--ink, #27211a); } .ds-search input:focus { outline: none; } .ds-search input::placeholder { color: var(--ink-faint, #6f6655); opacity: 1; }"
+    },
+    {
+      "name": "Recipe Row",
+      "kind": "card",
+      "refersTo": "recipe-row",
+      "description": "Ruled list item with square photo, handwritten name, and meta.",
+      "html": "<button class=\"ds-recipe-row\"><span class=\"ds-recipe-thumb\"></span><span class=\"ds-recipe-body\"><span class=\"ds-recipe-title\">Nana's Sunday Gravy</span><span class=\"ds-recipe-meta\">12 ingredients · serves 6</span></span><span class=\"ds-recipe-star\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m12 3.6 2.5 5.1 5.6.8-4 3.9.9 5.5-5-2.6-5 2.6.9-5.5-4-3.9 5.6-.8Z\"/></svg></span><span class=\"ds-recipe-chevron\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 5 7 7-7 7\"/></svg></span></button>",
+      "css": ".ds-recipe-row { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 78px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--rule, #cbd3d1); border-radius: 0; background: transparent; color: var(--ink, #27211a); text-align: left; cursor: pointer; font-family: var(--font-ui, Georgia, serif); } .ds-recipe-row:hover { background: color-mix(in srgb, var(--paper-deep, #efe7d6) 55%, transparent); } .ds-recipe-thumb { width: 64px; height: 64px; flex: none; border: 1px solid var(--paper-edge, #d8cdb8); border-radius: 2px; background: linear-gradient(135deg, #d9c9a8, #b9a077); box-shadow: 0 2px 5px rgba(70,55,35,0.1); } .ds-recipe-body { flex: 1; min-width: 0; display: grid; gap: 3px; } .ds-recipe-title { font-family: var(--font-hand, cursive); font-weight: 400; font-size: 1.35rem; line-height: 1.12; } .ds-recipe-meta { color: var(--ink-soft, #5a5245); font-size: 0.78rem; } .ds-recipe-star { flex: none; color: var(--gold, #a97822); display: inline-flex; } .ds-recipe-chevron { flex: none; color: var(--rule-strong, #a9b6b4); display: inline-flex; }"
+    },
+    {
+      "name": "Add Bar",
+      "kind": "custom",
+      "refersTo": "button-add",
+      "description": "Full-width oxblood action fixed within thumb reach at the bottom.",
+      "html": "<div class=\"ds-add-dock\"><button class=\"ds-add-button\">Add recipe</button></div>",
+      "css": ".ds-add-dock { display: flex; justify-content: center; padding: 26px 20px 14px; background: linear-gradient(to top, var(--paper, #f7f2e6) 58%, rgba(247,242,230,0)); } .ds-add-button { width: min(420px, 100%); min-height: 54px; font-family: var(--font-ui, Georgia, serif); font-size: 1rem; font-weight: 600; color: var(--paper-2, #fbf7ee); background: var(--accent, #9a3a2e); border: 1px solid var(--accent-deep, #7d2b22); border-radius: 4px; box-shadow: 0 8px 20px rgba(122,42,32,0.2), inset 0 1px 0 rgba(255,255,255,0.12); cursor: pointer; } .ds-add-button:hover { background: var(--accent-deep, #7d2b22); } .ds-add-button:focus-visible { outline: 2px solid var(--accent, #9a3a2e); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ingredient Check",
+      "kind": "custom",
+      "refersTo": "check-row",
+      "description": "The signature check-off: oxblood box, faded text, hand-tilted strike.",
+      "html": "<label class=\"ds-check-row\"><input type=\"checkbox\" checked /><span class=\"ds-check-box\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12.5 4.4 4.4L19 6.8\"/></svg></span><span class=\"ds-check-text\">2 tbsp olive oil</span></label>",
+      "css": ".ds-check-row { display: flex; align-items: flex-start; gap: 12px; min-height: 46px; padding: 10px 0; border-bottom: 1px solid var(--rule, #cbd3d1); cursor: pointer; font-family: var(--font-ui, Georgia, serif); } .ds-check-row input { position: absolute; width: 1px; height: 1px; opacity: 0; } .ds-check-box { flex: none; width: 22px; height: 22px; margin-top: 2px; display: grid; place-items: center; border: 1.5px solid var(--accent, #9a3a2e); border-radius: 2px; background: color-mix(in srgb, var(--accent, #9a3a2e) 7%, var(--paper, #f7f2e6)); color: var(--accent, #9a3a2e); } .ds-check-text { position: relative; padding-top: 1px; font-size: 1.02rem; line-height: 1.55; color: var(--ink-faint, #6f6655); } .ds-check-text::after { content: ''; position: absolute; top: 0.78em; left: -3px; right: -2px; height: 1.5px; background: var(--accent, #9a3a2e); opacity: 0.55; transform: rotate(-1.1deg); } .ds-check-row input:focus-visible + .ds-check-box { outline: 2px solid var(--accent, #9a3a2e); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Working Recipe Notebook",
+    "overview": "This is the notebook the owner actually cooks from: a single oat-paper sheet on a darker desk, a red margin rule down the left, and the owner's own hand naming each recipe. It is a tool first. The paper, rules, and handwriting carry all the warmth, so the controls can stay quiet, flat, and fast under a thumb.\n\nThe world is deliberately restrained: a whisper of the notebook, never a scrapbook. There is no torn paper, no tape, no skeuomorphic binding, no decorative food doodles. What survives from Nana's notebook is the useful grammar — ruled lines, a margin, a handwritten name, an ingredient checked off with a stroke — applied to a modern, offline-capable app.",
+    "keyCharacteristics": [
+      "Oat paper sheet on a deeper desk ground, with a fine grain and a single oxblood margin line.",
+      "Two typefaces only: Literata for the tool, Kalam for names and hand annotations.",
+      "Hairline rules organize everything; cards and pill shapes are absent.",
+      "One accent, oxblood, rationed to actions, step numbers, and checked ingredients.",
+      "Kitchen-first ergonomics: 44px targets, strong contrast, thumb-reach action bar."
+    ],
+    "rules": [
+      {
+        "name": "The One Voice Rule",
+        "body": "Oxblood covers at most a tenth of any screen. Its rarity is what makes the margin, the add bar, and a checked ingredient read as the same hand.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cool Rule Rule",
+        "body": "Dividers are blue-grey, not brown. This is what keeps a warm paper world from collapsing into kitsch.",
+        "section": "colors"
+      },
+      {
+        "name": "The Handwriting Signs, It Doesn't Speak Rule",
+        "body": "Kalam is for names, headings, numerals, and small annotations. Never set body copy, buttons, inputs, or metadata in it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reading Serif Rule",
+        "body": "Anything the owner reads while cooking — ingredients, steps, meta — is Literata at 1rem or larger, with generous line height.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper-Not-Glass Rule",
+        "body": "A shadow means \"this is a separate sheet or a photo.\" If it is page content, it has no shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the sheet flat and let hairlines and whitespace do the separating.",
+      "Do use Kalam for every recipe name, section heading, and step number, and Literata for everything read as prose.",
+      "Do keep every tap target at 44px or taller and every body/placeholder color at 4.5:1 or better on paper.",
+      "Do ration oxblood to the primary action, the margin, active tabs, step numbers, and checked ingredients.",
+      "Do preserve the paper grain and the red margin on every full-page surface, including auth and the bottom sheet.",
+      "Do degrade a failed photo to the drawn pot fallback instead of an empty box or a broken image."
+    ],
+    "donts": [
+      "Don't add torn edges, tape, spiral binding, stickers, food doodles, or other scrapbook literalism.",
+      "Don't put content in rounded cards or pill buttons; the ruled list and square thumbnail are the identity.",
+      "Don't set body copy, controls, or metadata in Kalam.",
+      "Don't introduce a second accent color; brass is for the favorite star only.",
+      "Don't use elevation on ordinary content or animate anything beyond the check-off strike, sheet entry, and page fade.",
+      "Don't gray secondary text on oxblood; tint it from the paper foreground instead (paper-raised at 6.6:1 on oxblood)."
+    ]
+  }
+}

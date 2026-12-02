@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-color",
+        "value": "rgba(255, 255, 255, 0.12)",
+        "createdAt": "2026-12-02T19:38:16.275Z",
+        "reason": "Inset top highlight on the oxblood primary button; not a palette color."
+      }
+    ]
+  }
+}

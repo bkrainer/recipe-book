@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { parseRecipe, parseText } from '../lib/api'
 import type { ParsedRecipe, Recipe } from '../lib/types'
+import { Icon } from './Icon'
 
 type InputMode = 'url' | 'text' | 'manual'
 
@@ -21,8 +22,16 @@ const emptyManual: ParsedRecipe = {
   cook_minutes: 0,
 }
 
+const modeLabels: Record<InputMode, string> = {
+  url: 'Link',
+  text: 'Paste',
+  manual: 'Manual',
+}
+
 export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
   const isEditing = Boolean(initialRecipe)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const sheetRef = useRef<HTMLElement>(null)
   const [mode, setMode] = useState<InputMode>(isEditing ? 'manual' : 'url')
   const [url, setUrl] = useState(initialRecipe?.source_url ?? '')
   const [text, setText] = useState('')
@@ -34,6 +43,16 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
   const [busy, setBusy] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (!dialog.open) dialog.showModal()
+    sheetRef.current?.focus()
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [])
 
   function switchMode(next: InputMode) {
     setMode(next)
@@ -98,70 +117,88 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
     !busy && (mode === 'url' ? Boolean(url.trim()) : mode === 'text' ? Boolean(text.trim()) : false)
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
-      <section className="sheet" onClick={(event) => event.stopPropagation()}>
+    <dialog
+      ref={dialogRef}
+      className="sheet-dialog"
+      aria-labelledby="sheet-title"
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) onClose()
+      }}
+    >
+      <section className="sheet" ref={sheetRef} tabIndex={-1}>
         <header className="sheet-header">
-          <h2>{isEditing ? 'Edit recipe' : 'Add a recipe'}</h2>
+          <h2 id="sheet-title">{isEditing ? 'Edit recipe' : 'Add a recipe'}</h2>
           <button className="icon-button" onClick={onClose} aria-label="Close">
-            ✕
+            <Icon name="x" size={20} />
           </button>
         </header>
 
-        <div className="filters">
-          <button className={mode === 'url' ? 'chip active' : 'chip'} onClick={() => switchMode('url')}>
-            Link
-          </button>
-          <button className={mode === 'text' ? 'chip active' : 'chip'} onClick={() => switchMode('text')}>
-            Paste
-          </button>
-          <button
-            className={mode === 'manual' ? 'chip active' : 'chip'}
-            onClick={() => switchMode('manual')}
-          >
-            Manual
-          </button>
+        <div className="mode-tabs" role="group" aria-label="Recipe source">
+          {(['url', 'text', 'manual'] as InputMode[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              className="mode-tab"
+              aria-pressed={mode === value}
+              onClick={() => switchMode(value)}
+            >
+              {modeLabels[value]}
+            </button>
+          ))}
         </div>
 
         {mode !== 'manual' ? (
           <form onSubmit={load}>
             {mode === 'url' && (
-              <>
-                <label htmlFor="recipe-url">Recipe URL</label>
+              <div className="field">
+                <label htmlFor="recipe-url">Recipe link</label>
                 <input
                   id="recipe-url"
                   type="url"
                   inputMode="url"
+                  enterKeyHint="go"
                   autoCapitalize="none"
                   autoCorrect="off"
+                  autoComplete="off"
                   placeholder="https://example.com/recipe"
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
                   required
                 />
-              </>
+              </div>
             )}
 
             {mode === 'text' && (
               <>
-                <label htmlFor="recipe-text">Paste recipe text</label>
-                <textarea
-                  id="recipe-text"
-                  placeholder="Paste the recipe here — ingredients, steps, whatever you have."
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  required
-                />
-                <label htmlFor="text-source">Original link (optional)</label>
-                <input
-                  id="text-source"
-                  type="url"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  placeholder="https://example.com/recipe"
-                  value={sourceUrl}
-                  onChange={(event) => setSourceUrl(event.target.value)}
-                />
+                <div className="field">
+                  <label htmlFor="recipe-text">Paste recipe text</label>
+                  <textarea
+                    id="recipe-text"
+                    className="ruled"
+                    placeholder="Paste the recipe here — ingredients, steps, whatever you have."
+                    value={text}
+                    onChange={(event) => setText(event.target.value)}
+                    required
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="text-source">Original link (optional)</label>
+                  <input
+                    id="text-source"
+                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    autoComplete="off"
+                    placeholder="https://example.com/recipe"
+                    value={sourceUrl}
+                    onChange={(event) => setSourceUrl(event.target.value)}
+                  />
+                </div>
                 <p className="muted">
                   Paste plain recipe text, or paste a page&apos;s HTML source to try the free
                   structured-data parser first.
@@ -169,65 +206,79 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
               </>
             )}
 
-            <button type="submit" disabled={!canSubmit}>
+            <button type="submit" className="button button--primary button--block" disabled={!canSubmit}>
               {busy ? 'Reading recipe…' : mode === 'url' ? 'Fetch recipe' : 'Parse text'}
             </button>
           </form>
         ) : (
           <form onSubmit={saveManual}>
-            <label htmlFor="manual-title">Title</label>
-            <input
-              id="manual-title"
-              value={manual.title}
-              onChange={(event) => setManual({ ...manual, title: event.target.value })}
-              placeholder="Recipe name"
-              required
-            />
+            <div className="field">
+              <label htmlFor="manual-title">Title</label>
+              <input
+                id="manual-title"
+                value={manual.title}
+                onChange={(event) => setManual({ ...manual, title: event.target.value })}
+                placeholder="Recipe name"
+                required
+              />
+            </div>
 
-            <label htmlFor="manual-source">Original link (optional)</label>
-            <input
-              id="manual-source"
-              type="url"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              value={manual.source_url}
-              onChange={(event) => setManual({ ...manual, source_url: event.target.value })}
-              placeholder="https://example.com/recipe"
-            />
+            <div className="field">
+              <label htmlFor="manual-source">Original link (optional)</label>
+              <input
+                id="manual-source"
+                type="url"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="off"
+                value={manual.source_url}
+                onChange={(event) => setManual({ ...manual, source_url: event.target.value })}
+                placeholder="https://example.com/recipe"
+              />
+            </div>
 
-            <label htmlFor="manual-image">Image URL (optional)</label>
-            <input
-              id="manual-image"
-              type="url"
-              inputMode="url"
-              autoCapitalize="none"
-              autoCorrect="off"
-              value={manual.image_url}
-              onChange={(event) => setManual({ ...manual, image_url: event.target.value })}
-              placeholder="https://example.com/image.jpg"
-            />
+            <div className="field">
+              <label htmlFor="manual-image">Photo link (optional)</label>
+              <input
+                id="manual-image"
+                type="url"
+                inputMode="url"
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="off"
+                value={manual.image_url}
+                onChange={(event) => setManual({ ...manual, image_url: event.target.value })}
+                placeholder="https://example.com/photo.jpg"
+              />
+            </div>
 
-            <label htmlFor="manual-ingredients">Ingredients (one per line)</label>
-            <textarea
-              id="manual-ingredients"
-              value={ingredientsText}
-              onChange={(event) => setIngredientsText(event.target.value)}
-              placeholder={'1 cup flour\n2 eggs\n1/2 tsp salt'}
-              required
-            />
+            <div className="field">
+              <label htmlFor="manual-ingredients">Ingredients (one per line)</label>
+              <textarea
+                id="manual-ingredients"
+                className="ruled"
+                value={ingredientsText}
+                onChange={(event) => setIngredientsText(event.target.value)}
+                placeholder={'1 cup flour\n2 eggs\n1/2 tsp salt'}
+                required
+              />
+            </div>
 
-            <label htmlFor="manual-steps">Steps (one per line)</label>
-            <textarea
-              id="manual-steps"
-              value={stepsText}
-              onChange={(event) => setStepsText(event.target.value)}
-              placeholder={'Mix dry ingredients.\nAdd eggs and stir.\nBake until golden.'}
-              required
-            />
+            <div className="field">
+              <label htmlFor="manual-steps">Steps (one per line)</label>
+              <textarea
+                id="manual-steps"
+                className="ruled"
+                value={stepsText}
+                onChange={(event) => setStepsText(event.target.value)}
+                placeholder={'Mix dry ingredients.\nAdd eggs and stir.\nBake until golden.'}
+                required
+              />
+            </div>
 
             <div className="field-row">
-              <div>
+              <div className="field">
                 <label htmlFor="manual-servings">Servings</label>
                 <input
                   id="manual-servings"
@@ -237,7 +288,7 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
                   onChange={(event) => setManual({ ...manual, servings: Number(event.target.value) })}
                 />
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor="manual-prep">Prep min</label>
                 <input
                   id="manual-prep"
@@ -249,7 +300,7 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
                   }
                 />
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor="manual-cook">Cook min</label>
                 <input
                   id="manual-cook"
@@ -263,7 +314,11 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
               </div>
             </div>
 
-            <button className="primary" type="submit" disabled={saving}>
+            <button
+              className="button button--primary button--block"
+              type="submit"
+              disabled={saving}
+            >
               {saving ? 'Saving…' : isEditing ? 'Save changes' : 'Save recipe'}
             </button>
           </form>
@@ -272,18 +327,27 @@ export function AddRecipe({ onSave, onClose, initialRecipe }: AddRecipeProps) {
         {parsed && mode !== 'manual' && (
           <div className="preview">
             <h3>{parsed.title}</h3>
-            <p className="muted">
+            <p>
               {parsed.ingredients.length} ingredients · {parsed.steps.length} steps
             </p>
-            <button className="primary" onClick={saveParsed} disabled={saving}>
+            <button
+              type="button"
+              className="button button--primary button--block"
+              onClick={saveParsed}
+              disabled={saving}
+            >
               {saving ? 'Saving…' : isEditing ? 'Save changes' : 'Save recipe'}
             </button>
           </div>
         )}
 
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
       </section>
-    </div>
+    </dialog>
   )
 }
 

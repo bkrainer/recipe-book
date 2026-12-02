@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AddRecipe } from './components/AddRecipe'
 import { Auth } from './components/Auth'
+import { Icon } from './components/Icon'
 import { RecipeDetail } from './components/RecipeDetail'
 import { RecipeImage } from './components/RecipeImage'
 import { cacheRecipe, cacheRecipes, db } from './lib/db'
@@ -30,16 +31,20 @@ export default function App() {
     return () => subscription.unsubscribe()
   }, [])
 
-  if (loading) return <div className="center">Loading…</div>
+  if (loading) return <AppSkeleton />
 
   if (!supabaseConfigured) {
     return (
-      <div className="center">
-        <div className="notice">
-          Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to a{' '}
-          <code>.env</code> file, then restart the dev server.
-        </div>
-      </div>
+      <main className="gate">
+        <section className="auth-sheet">
+          <h1>Recipe Book</h1>
+          <p className="auth-tagline">Almost ready.</p>
+          <div className="notice">
+            Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to a{' '}
+            <code>.env</code> file, then restart the dev server.
+          </div>
+        </section>
+      </main>
     )
   }
 
@@ -47,6 +52,35 @@ export default function App() {
   if (!session) return <Auth />
 
   return <RecipeApp userId={session.user.id} />
+}
+
+function AppSkeleton() {
+  return (
+    <div className="app app--loading" aria-busy="true">
+      <span className="visually-hidden">Loading recipes</span>
+      <header className="topbar" aria-hidden="true">
+        <div className="topbar__title">
+          <div className="skeleton skeleton--title" />
+          <div className="skeleton skeleton--meta" />
+        </div>
+      </header>
+      <div className="skeleton skeleton--search" aria-hidden="true" />
+      <div className="list" aria-hidden="true">
+        {[0, 1, 2, 3].map((row) => (
+          <div className="recipe-row recipe-row--skeleton" key={row}>
+            <div className="skeleton skeleton--thumb" />
+            <div className="recipe-row__body">
+              <div className="skeleton skeleton--text" />
+              <div className="skeleton skeleton--meta" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="loading-note" aria-hidden="true">
+        Opening the notebook…
+      </p>
+    </div>
+  )
 }
 
 function RecipeApp({ userId }: { userId: string }) {
@@ -83,9 +117,7 @@ function RecipeApp({ userId }: { userId: string }) {
   const visible = recipes
     .filter((recipe) => {
       if (!normalizedQuery) return true
-      const haystack = [recipe.title, ...recipe.ingredients]
-        .join(' ')
-        .toLowerCase()
+      const haystack = [recipe.title, ...recipe.ingredients].join(' ').toLowerCase()
       return haystack.includes(normalizedQuery)
     })
     .sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }))
@@ -158,65 +190,108 @@ function RecipeApp({ userId }: { userId: string }) {
   return (
     <div className="app">
       <header className="topbar">
-        <div>
+        <div className="topbar__title">
           <h1>Recipe Book</h1>
-          <p className="sync">{syncing ? 'Syncing…' : `${recipes.length} saved`}</p>
+          <p className="sync" aria-live="polite">
+            {syncing ? 'Syncing…' : `${recipes.length} ${recipes.length === 1 ? 'recipe' : 'recipes'}`}
+          </p>
         </div>
-        <button className="icon-button" onClick={signOut} aria-label="Sign out" title="Sign out">
-          ⇥
+        <button className="quiet-button" onClick={signOut}>
+          Sign out
         </button>
       </header>
 
       {error && (
-        <div className="banner error" onClick={() => setError('')}>
-          {error} <span>✕</span>
+        <div className="banner banner--error" role="alert">
+          <Icon name="alert" size={17} />
+          <span className="banner__text">{error}</span>
+          <button
+            className="banner__dismiss"
+            onClick={() => setError('')}
+            aria-label="Dismiss error"
+          >
+            <Icon name="x" size={16} />
+          </button>
         </div>
       )}
 
       <div className="search">
+        <Icon name="search" size={18} />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search recipes…"
-          aria-label="Search recipes"
+          placeholder="Search recipes or ingredients"
+          aria-label="Search recipes or ingredients"
         />
+        {query && (
+          <button
+            className="search__clear"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+          >
+            <Icon name="x" size={17} />
+          </button>
+        )}
       </div>
 
-      <main className="list">
+      <main className="list" aria-label="Saved recipes">
         {visible.length === 0 ? (
           <div className="empty">
-            <div className="empty-icon">🍳</div>
-            <h2>{normalizedQuery ? 'No matching recipes' : 'No recipes yet'}</h2>
+            <Icon name="pot" size={42} className="empty__mark" />
+            <h2>{normalizedQuery ? 'Nothing matches' : 'No recipes yet'}</h2>
             <p>
               {normalizedQuery
-                ? 'Try a different search.'
-                : 'Paste a recipe link and keep only the parts you need.'}
+                ? `Nothing in the book matches “${query.trim()}”.`
+                : 'Paste a link, paste the text, or write one in by hand.'}
             </p>
+            {normalizedQuery ? (
+              <button className="text-link" onClick={() => setQuery('')}>
+                Clear search
+              </button>
+            ) : (
+              <button className="text-link" onClick={() => setShowAdd(true)}>
+                Add your first recipe
+              </button>
+            )}
           </div>
         ) : (
           visible.map((recipe) => (
-            <button className="card" key={recipe.id} onClick={() => setSelectedId(recipe.id)}>
+            <button
+              className="recipe-row"
+              key={recipe.id}
+              onClick={() => setSelectedId(recipe.id)}
+            >
               <RecipeImage
                 src={recipe.image_url}
-                className="card-image"
-                fallback={<div className="card-image placeholder">🍽️</div>}
+                className="recipe-thumb"
+                fallback={
+                  <span className="recipe-thumb recipe-thumb--empty">
+                    <Icon name="pot" size={26} />
+                  </span>
+                }
               />
-              <div className="card-body">
-                <div className="card-title">{recipe.title}</div>
-                <div className="card-meta">
-                  {recipe.ingredients.length} ingredients · {recipe.servings} servings
-                </div>
-              </div>
-              <span className="star">{recipe.is_favorite ? '★' : '☆'}</span>
+              <span className="recipe-row__body">
+                <span className="recipe-row__title">{recipe.title}</span>
+                <span className="recipe-row__meta">
+                  {recipe.ingredients.length} ingredients · serves {recipe.servings}
+                  {recipe.is_favorite && (
+                    <Icon name="star" size={15} filled className="recipe-row__star" />
+                  )}
+                </span>
+              </span>
+              <Icon name="chevron-right" size={18} className="recipe-row__chevron" />
             </button>
           ))
         )}
       </main>
 
-      <button className="add-button" onClick={() => setShowAdd(true)}>
-        ＋ Add recipe
-      </button>
+      <div className="add-dock">
+        <button className="button button--primary add-button" onClick={() => setShowAdd(true)}>
+          <Icon name="plus" size={20} />
+          Add recipe
+        </button>
+      </div>
 
       {showAdd && <AddRecipe onSave={saveRecipe} onClose={() => setShowAdd(false)} />}
 
@@ -230,6 +305,7 @@ function RecipeApp({ userId }: { userId: string }) {
 
       {selected && (
         <RecipeDetail
+          key={selected.id}
           recipe={selected}
           onBack={() => setSelectedId(null)}
           onFavorite={toggleFavorite}
